@@ -1,0 +1,30 @@
+# Goal
+string turtle_name
+---
+
+# Result
+float32 distance
+float32 turtle1_x
+float32 turtle1_y
+float32 explorer_x
+float32 explorer_y
+float32 turtle1_theta
+float32 explorer_theta
+float32 turtle1_linear_vel
+float32 turtle1_angular_vel
+float32 explorer_linear_vel
+float32 explorer_angular_vel
+---
+
+# Feedback
+float32 distance
+float32 turtle1_x
+float32 turtle1_y
+float32 explorer_x
+float32 explorer_y
+float32 turtle1_theta
+float32 explorer_theta
+float32 turtle1_linear_vel
+float32 turtle1_angular_vel
+float32 explorer_linear_vel
+float32 explorer_angular_vel
