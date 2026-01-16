@@ -6,43 +6,44 @@ class TurtleSpawn(Node):
     def __init__(self):
         super().__init__('turtle_spawn')
 
-        # Declare parameters for initial position
+        # Parametros para la posicion inicial
         self.declare_parameter('x', 2.0)
         self.declare_parameter('y', 2.0)
 
-        # Spawn the turtle
+        # Crear la tortuga
         self.spawn_turtle()
 
     def spawn_turtle(self):
-        # Create client for the /spawn service
+        # Cliente para el servicio /spawn
         client = self.create_client(Spawn, 'spawn')
 
-        # Wait for service to become available
+        # Esperar a que el servicio este disponible
         while not client.wait_for_service(timeout_sec=1.0):
-            self.get_logger().info('Waiting for /spawn service...')
+            self.get_logger().info('Esperando servicio /spawn...')
 
-        # Retrieve parameters
+        # Obtener parametros
         x = self.get_parameter('x').value
         y = self.get_parameter('y').value
 
-        # Clamp coordinates to TurtleSim limits (0 < x,y < 11)
+        # Limitar coordenadas al rango de turtlesim (0 a 11)
         x = max(0.0, min(11.0, x))
         y = max(0.0, min(11.0, y))
 
-        # Prepare request
+        # Preparar peticion
         request = Spawn.Request()
         request.x = x
         request.y = y
         request.name = 'explorer'
 
-        # Call service asynchronously and wait for response
+        # Llamar al servicio y esperar respuesta
         future = client.call_async(request)
         rclpy.spin_until_future_complete(self, future)
 
+        # Mostrar resultado
         if future.result() is not None:
-            self.get_logger().info(f"Turtle 'explorer' created at ({x}, {y})")
+            self.get_logger().info(f"Tortuga 'explorer' creada en ({x}, {y})")
         else:
-            self.get_logger().error('Failed to call /spawn service')
+            self.get_logger().error('Error al llamar servicio /spawn')
 
 def main(args=None):
     rclpy.init(args=args)

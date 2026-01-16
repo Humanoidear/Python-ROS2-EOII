@@ -1,10 +1,27 @@
 # ROS2 Turtle Workspaces
 
-Este repositorio contiene dos workspaces de ROS2 para el control de tortugas en turtlesim.
+Sistema de seguimiento de tortugas en TurtleSim con dos implementaciones:
+- **ros2_turtle_ws**: Basado en servicios (E1-E5)
+- **ros2_turtle_ws_action**: Basado en acciones (E6)
 
 ---
 
-### ros2_turtle_ws (Service-based)
+## Requisitos Cumplidos
+
+| Requisito | Descripción | Archivo |
+|-----------|-------------|---------|
+| E1 | Generación de tortuga "explorer" en (2.0, 2.0) | `turtle_spawn.py` |
+| E2 | Sistema de seguimiento con control proporcional | `turtle_follower.py` |
+| E3 | Servicio de información (posición, orientación, velocidades, distancia) | `turtle_info_server.py` |
+| E4 | Cliente que consulta cada segundo | `turtle_info_client.py` |
+| E5 | Launch file con parámetros x, y validados | `turtle_system_launch.py` |
+| E6 | Action Server con feedback periódico | `turtle_info_action_server.py` |
+
+---
+
+## Estructura Mínima de Archivos
+
+### ros2_turtle_ws (Service-based: E1-E5)
 
 ```
 ros2_turtle_ws/
@@ -17,13 +34,15 @@ ros2_turtle_ws/
         │   └── my_turtle_pkg           # Marcador ament (archivo vacío)
         └── my_turtle_pkg/
             ├── __init__.py             # Archivo vacío
-            ├── turtle_spawn.py         # Spawner de tortuga explorer
-            ├── turtle_follower.py      # Explorer sigue a turtle1
-            ├── turtle_info_server.py   # Servidor de servicio
-            └── turtle_info_client.py   # Cliente de servicio
+            ├── turtle_spawn.py         # E1: Spawner de tortuga explorer
+            ├── turtle_follower.py      # E2: Explorer sigue a turtle1
+            ├── turtle_info_server.py   # E3: Servidor de servicio
+            ├── turtle_info_client.py   # E4: Cliente de servicio
+            └── launch/
+                └── turtle_system_launch.py  # E5: Launch file parametrizado
 ```
 
-### ros2_turtle_ws_action (Action-based)
+### ros2_turtle_ws_action (Action-based: E6)
 
 ```
 ros2_turtle_ws_action/
@@ -42,14 +61,16 @@ ros2_turtle_ws_action/
         │   └── my_turtle_pkg           # Marcador ament (archivo vacío)
         └── my_turtle_pkg/
             ├── __init__.py             # Archivo vacío
-            ├── turtle_spawn.py         # Spawner de tortuga explorer
-            ├── turtle_follower.py      # Explorer sigue a turtle1
-            └── turtle_info_action_server.py  # Action Server
+            ├── turtle_spawn.py         # E1: Spawner de tortuga explorer
+            ├── turtle_follower.py      # E2: Explorer sigue a turtle1
+            ├── turtle_info_action_server.py  # E6: Action Server
+            └── launch/
+                └── turtle_system_launch.py  # E5: Launch file parametrizado
 ```
 
 ---
 
-## Workspace
+## Workspace Normal (E1-E5)
 
 ### Compilar
 
@@ -61,35 +82,40 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### Ejecutar
+### Ejecutar con Launch (recomendado)
 
-Abrir **4 terminales**, en cada una ejecutar primero:
 ```bash
-cd ~/ros2_turtle_ws
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-```
+# Terminal 1: Iniciar turtlesim
+ros2 run turtlesim turtlesim_node
 
-| Terminal | Comando | Descripción |
-|----------|---------|-------------|
-| 1 | `ros2 run turtlesim turtlesim_node` | Inicia turtlesim |
-| 2 | `ros2 run my_turtle_pkg turtle_spawn` | Spawner tortuga explorer |
-| 3 | `ros2 run my_turtle_pkg turtle_follower` | Explorer sigue a turtle1 |
-| 4 | `ros2 run my_turtle_pkg turtle_info_server` | Servidor de información |
+# Terminal 2: Lanzar todo el sistema (posición por defecto x=2.0, y=2.0)
+ros2 launch my_turtle_pkg turtle_system_launch.py
 
-### Consultar información (en otra terminal):
-```bash
-ros2 run my_turtle_pkg turtle_info_client
-```
+# Terminal 2 alternativo: Con posición personalizada
+ros2 launch my_turtle_pkg turtle_system_launch.py x:=5.0 y:=8.0
 
-### Mover turtle1 manualmente:
-```bash
+# Terminal 3: Mover turtle1 con teclado
 ros2 run turtlesim turtle_teleop_key
 ```
 
+### Ejecutar manualmente (4 terminales)
+
+```bash
+cd ~/ros2_turtle_ws && source install/setup.bash
+```
+
+| Terminal | Comando | Descripción |
+|----------|---------|-------------|
+| 1 | `ros2 run turtlesim turtlesim_node` | Inicia turtlesim |
+| 2 | `ros2 run my_turtle_pkg turtle_spawn` | E1: Spawner tortuga explorer |
+| 3 | `ros2 run my_turtle_pkg turtle_follower` | E2: Explorer sigue a turtle1 |
+| 4 | `ros2 run my_turtle_pkg turtle_info_server` | E3: Servidor de información |
+| 5 | `ros2 run my_turtle_pkg turtle_info_client` | E4: Cliente (consulta cada 1s) |
+| 6 | `ros2 run turtlesim turtle_teleop_key` | Mover turtle1 con teclado |
+
 ---
 
-## Workspace Action
+## Workspace Action (E6)
 
 ### Compilar
 
@@ -101,50 +127,50 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### Ejecutar
+### Ejecutar con Launch (recomendado)
 
-Abrir **5 terminales**, en cada una ejecutar primero:
 ```bash
-cd ~/ros2_turtle_ws_action
-source /opt/ros/humble/setup.bash
-source install/setup.bash
+# Terminal 1: Iniciar turtlesim
+ros2 run turtlesim turtlesim_node
+
+# Terminal 2: Lanzar sistema (spawn + follower + action server)
+ros2 launch my_turtle_pkg turtle_system_launch.py
+
+# Terminal 3: Enviar goal al action server
+ros2 action send_goal /turtle_info_action turtle_interfaces/action/TurtleInfo "{}" --feedback
+
+# Terminal 4: Mover turtle1 con teclado
+ros2 run turtlesim turtle_teleop_key
+```
+
+### Ejecutar manualmente (5 terminales)
+
+```bash
+cd ~/ros2_turtle_ws_action && source install/setup.bash
 ```
 
 | Terminal | Comando | Descripción |
 |----------|---------|-------------|
 | 1 | `ros2 run turtlesim turtlesim_node` | Inicia turtlesim |
-| 2 | `ros2 run my_turtle_pkg turtle_spawn` | Spawner tortuga explorer |
-| 3 | `ros2 run my_turtle_pkg turtle_info_action_server` | Action Server |
-| 4 | `ros2 action send_goal /turtle_info_action turtle_interfaces/action/TurtleInfo "{}" --feedback` | Enviar goal y ver feedback |
-| 5 | `ros2 run my_turtle_pkg turtle_follower` | Explorer sigue a turtle1 |
+| 2 | `ros2 run my_turtle_pkg turtle_spawn` | E1: Spawner tortuga explorer |
+| 3 | `ros2 run my_turtle_pkg turtle_follower` | E2: Explorer sigue a turtle1 |
+| 4 | `ros2 run my_turtle_pkg turtle_info_action_server` | E6: Action Server |
+| 5 | `ros2 action send_goal /turtle_info_action turtle_interfaces/action/TurtleInfo "{}" --feedback` | Enviar goal |
+| 6 | `ros2 run turtlesim turtle_teleop_key` | Mover turtle1 con teclado |
 
-### Comportamiento del Action Server:
+### Comportamiento del Action Server (E6):
 - **Goal aceptado**: Comienza a enviar feedback periódico (cada 1 segundo)
-- **Feedback**: Distancia, posiciones, ángulos y velocidades de ambas tortugas
+- **Feedback**: Distancia, posiciones (x,y), orientaciones (theta) y velocidades de ambas tortugas
 - **Completado**: Cuando explorer alcanza a turtle1 (distancia < 0.5) y se detiene (velocidad ≈ 0)
 
 ---
 
-## Nodos Disponibles
-
-### my_turtle_pkg (ambos workspaces)
-
-| Nodo | Descripción |
-|------|-------------|
-| `turtle_spawn` | Spawn de tortuga "explorer" en posición aleatoria |
-| `turtle_follower` | Hace que explorer siga a turtle1 |
-| `turtle_info_server` | (Normal) Servicio que retorna info de tortugas |
-| `turtle_info_client` | (Normal) Cliente del servicio de información |
-| `turtle_info_action_server` | (Action) Action server con feedback periódico |
-
----
-
-## TurtleInfo.action
+## Definición TurtleInfo.action
 
 ```
-# Goal
+# Goal (vacío - solo inicia el monitoreo)
 ---
-# Result
+# Result (cuando explorer alcanza turtle1 y se detiene)
 float32 distance
 float32 turtle1_x
 float32 turtle1_y
@@ -157,7 +183,7 @@ float32 turtle1_angular_vel
 float32 explorer_linear_vel
 float32 explorer_angular_vel
 ---
-# Feedback
+# Feedback (enviado cada segundo)
 float32 distance
 float32 turtle1_x
 float32 turtle1_y
